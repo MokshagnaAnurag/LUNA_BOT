@@ -242,5 +242,4 @@ BSD License - Copyright (c) 2026, Moksh. All rights reserved.
 
 ## 🤝 Contact
 
-**Team**: MechaTronix  
 **Author**: Moksh
