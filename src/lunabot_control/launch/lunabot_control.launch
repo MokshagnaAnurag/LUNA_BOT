@@ -1,0 +1,3 @@
+<launch>
+	<node name="lunabot_control" pkg="lunabot_control" type="lunabot_control.py" />
+</launch>

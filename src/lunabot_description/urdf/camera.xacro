@@ -1,0 +1,80 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- ==================== CAMERA SENSOR ==================== -->
+    <!-- Mounted on front face of base_link -->
+
+    <xacro:property name="camera_size" value="0.04"/>
+    <xacro:property name="camera_mass" value="0.1"/>
+
+    <!-- Camera link -->
+    <link name="camera_link">
+        <visual>
+            <geometry>
+                <box size="${camera_size} ${camera_size} ${camera_size}"/>
+            </geometry>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <material name="black"/>
+        </visual>
+        <collision>
+            <geometry>
+                <box size="${camera_size} ${camera_size} ${camera_size}"/>
+            </geometry>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+        </collision>
+        <inertial>
+            <mass value="${camera_mass}"/>
+            <inertia ixx="${(camera_mass/12)*(camera_size*camera_size*2)}" ixy="0" ixz="0"
+                     iyy="${(camera_mass/12)*(camera_size*camera_size*2)}" iyz="0"
+                     izz="${(camera_mass/12)*(camera_size*camera_size*2)}"/>
+        </inertial>
+    </link>
+
+    <!-- Camera mount joint - on front face of base_link -->
+    <joint name="camera_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="camera_link"/>
+        <!-- base_length/2 puts it at front face, + camera_size/2 moves it forward so it doesn't intersect -->
+        <origin xyz="${base_length/2 + camera_size/2} 0 -0.02" rpy="0 0 0"/>
+    </joint>
+
+    <!-- Camera optical frame -->
+    <link name="camera_optical_link"/>
+
+    <joint name="camera_optical_joint" type="fixed">
+        <parent link="camera_link"/>
+        <child link="camera_optical_link"/>
+        <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+    </joint>
+
+    <!-- ==================== CAMERA GAZEBO PLUGIN ==================== -->
+    <gazebo reference="camera_link">
+        <material>Gazebo/Black</material>
+        <sensor type="camera" name="camera">
+            <always_on>true</always_on>
+            <visualize>true</visualize>
+            <update_rate>30.0</update_rate>
+            <camera name="camera">
+                <horizontal_fov>1.3962634</horizontal_fov>
+                <image>
+                    <width>640</width>
+                    <height>480</height>
+                    <format>R8G8B8</format>
+                </image>
+                <clip>
+                    <near>0.05</near>
+                    <far>300</far>
+                </clip>
+                <noise>
+                    <type>gaussian</type>
+                    <mean>0.0</mean>
+                    <stddev>0.007</stddev>
+                </noise>
+            </camera>
+            <plugin name="camera_controller" filename="libgazebo_ros_camera.so">
+                <frame_name>camera_optical_link</frame_name>
+            </plugin>
+        </sensor>
+    </gazebo>
+
+</robot>

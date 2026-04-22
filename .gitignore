@@ -1,0 +1,30 @@
+# ROS 2 build artifacts
+build/
+install/
+log/
+
+# Python compiled files
+__pycache__/
+*.pyc
+
+# Local configuration files
+.vscode/
+*.swp
+*~
+
+# LaTeX build files
+*.aux
+*.log
+*.pdf
+*.toc
+*.out
+
+# Project specific ignores
+canvas.png
+tree_structure.txt
+Appendix_Sections.txt
+Launch_Instructions.md
+launch.text
+progress_report.tex
+ECE_Career_Guide.tex
+lunabot_phase2_report_improved.tex

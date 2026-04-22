@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<robot name="lunabot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- Common properties and macros -->
+    <xacro:include filename="common_properties.xacro"/>
+    
+    <!-- Mobile base with 6 wheels -->
+    <xacro:include filename="mobile_base.xacro"/>
+    <xacro:include filename="mobile_base_gazebo.xacro"/>
+    
+    <!-- Sensors -->
+    <xacro:include filename="camera.xacro"/>
+    <xacro:include filename="lidar.xacro"/>
+    <xacro:include filename="imu.xacro"/>
+    
+    <!-- Robot arm with gripper -->
+    <xacro:include filename="arm.xacro"/>
+    <xacro:include filename="arm_gazebo.xacro"/>
+
+    <!-- ARM MOUNT -->
+    <!-- Arm is mounted on TOP of base_link at the FRONT-LEFT area -->
+    <joint name="arm_mount_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="arm_base_link"/>
+        <origin xyz="0.15 0.08 ${base_height/2}" rpy="0 0 0"/>
+    </joint>
+
+</robot>

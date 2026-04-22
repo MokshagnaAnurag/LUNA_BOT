@@ -1,0 +1,14 @@
+material LunarSurface/Diffuse
+{
+  technique
+  {
+    pass
+    {
+      texture_unit
+      {
+        texture moon_diffuse.png
+        scale 1 1
+      }
+    }
+  }
+}

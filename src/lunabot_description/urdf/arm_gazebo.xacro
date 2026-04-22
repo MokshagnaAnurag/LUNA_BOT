@@ -1,0 +1,104 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- ==================== ARM MATERIALS ==================== -->
+    <gazebo reference="arm_base_link">
+        <material>Gazebo/DarkGrey</material>
+    </gazebo>
+
+    <gazebo reference="shoulder_link">
+        <material>Gazebo/Orange</material>
+    </gazebo>
+
+    <gazebo reference="upper_arm_link">
+        <material>Gazebo/Grey</material>
+    </gazebo>
+
+    <gazebo reference="elbow_link">
+        <material>Gazebo/Orange</material>
+    </gazebo>
+
+    <gazebo reference="forearm_link">
+        <material>Gazebo/Grey</material>
+    </gazebo>
+
+    <gazebo reference="wrist_link">
+        <material>Gazebo/Orange</material>
+    </gazebo>
+
+    <gazebo reference="wrist_roll_link">
+        <material>Gazebo/DarkGrey</material>
+    </gazebo>
+
+    <gazebo reference="gripper_base_link">
+        <material>Gazebo/DarkGrey</material>
+    </gazebo>
+
+    <gazebo reference="left_finger_link">
+        <material>Gazebo/Grey</material>
+    </gazebo>
+
+    <gazebo reference="right_finger_link">
+        <material>Gazebo/Grey</material>
+    </gazebo>
+
+    <gazebo reference="left_finger_tip_link">
+        <material>Gazebo/Orange</material>
+    </gazebo>
+
+    <gazebo reference="right_finger_tip_link">
+        <material>Gazebo/Orange</material>
+    </gazebo>
+
+    <!-- ==================== ARM JOINT STATE PUBLISHER ==================== -->
+    <!-- All joints published to /joint_states for robot_state_publisher -->
+    <gazebo>
+        <plugin name="gazebo_ros_joint_state_publisher" filename="libgazebo_ros_joint_state_publisher.so">
+            <ros>
+                <namespace>/</namespace>
+                <remapping>joint_states:=joint_states</remapping>
+            </ros>
+            <update_rate>20</update_rate>
+            <!-- Arm joints -->
+            <joint_name>arm_base_joint</joint_name>
+            <joint_name>shoulder_joint</joint_name>
+            <joint_name>elbow_joint</joint_name>
+            <joint_name>wrist_pitch_joint</joint_name>
+            <joint_name>wrist_roll_joint</joint_name>
+            <!-- Finger joints are now fixed, no need to publish -->
+            <!-- Wheel joints (all 4 wheels - skid steer) -->
+            <joint_name>front_left_wheel_joint</joint_name>
+            <joint_name>front_right_wheel_joint</joint_name>
+            <joint_name>rear_left_wheel_joint</joint_name>
+            <joint_name>rear_right_wheel_joint</joint_name>
+        </plugin>
+    </gazebo>
+
+    <!-- ==================== ARM TRAJECTORY CONTROLLER ==================== -->
+    <gazebo>
+        <plugin name="arm_trajectory_controller" filename="libgazebo_ros_joint_pose_trajectory.so">
+            <ros>
+                <namespace>/</namespace>
+            </ros>
+            <update_rate>50</update_rate>
+            <!-- Arm joints for control -->
+            <joint_name>shoulder_joint</joint_name>
+            <joint_name>elbow_joint</joint_name>
+            <joint_name>wrist_pitch_joint</joint_name>
+            <joint_name>wrist_roll_joint</joint_name>
+        </plugin>
+    </gazebo>
+
+    <!-- ==================== GRIPPER CONTROLLER ==================== -->
+    <!-- 
+        Control the gripper using
+        Topic /lunabot/gripper_controller/command
+        Message Type std_msgs/Float64
+        
+        To close gripper publish negative value (e.g., -0.03) for left finger
+        To open gripper publish 0.0
+        
+        The right finger mirrors the left finger movement
+    -->
+
+</robot>

@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!-- Copyright (c) 2026, Moksh. All rights reserved. -->
+<package format="3">
+  <name>lunabot_navigation</name>
+  <version>1.0.0</version>
+  <description>LunaBot autonomous navigation and SLAM</description>
+  <maintainer email="moksh@example.com">Moksh</maintainer>
+  <license>BSD</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>nav2_msgs</depend>
+  <depend>geometry_msgs</depend>
+  
+  <exec_depend>slam_toolbox</exec_depend>
+  <exec_depend>nav2_bringup</exec_depend>
+  <exec_depend>robot_localization</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,0 +1,203 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- ==================== SIMPLIFIED 6-WHEEL MOBILE BASE ==================== -->
+    <!-- Direct wheel mounting to base_link (no rocker-bogie) -->
+
+    <!-- ==================== PROPERTIES ==================== -->
+    <!-- Base chassis dimensions -->
+    <xacro:property name="base_length" value="0.6"/>
+    <xacro:property name="base_width" value="0.4"/>
+    <xacro:property name="base_height" value="0.15"/>
+    <xacro:property name="base_mass" value="10.0"/>
+
+    <!-- Equipment bay dimensions (centered rear, on top of base) -->
+    <xacro:property name="bay_length" value="0.35"/>
+    <xacro:property name="bay_width" value="0.35"/>
+    <xacro:property name="bay_height" value="0.08"/>
+    <xacro:property name="bay_mass" value="2.0"/>
+
+    <!-- Wheel dimensions -->
+    <xacro:property name="wheel_radius" value="0.10"/>
+    <xacro:property name="wheel_width" value="0.06"/>
+    <xacro:property name="wheel_mass" value="1.0"/>
+
+    <!-- Wheel placement -->
+    <!-- wheel_y_offset: half of track width (base_width/2 + small gap) -->
+    <xacro:property name="wheel_y_offset" value="0.23"/>
+    <!-- wheel_z_offset: wheels at bottom of chassis -->
+    <xacro:property name="wheel_z_offset" value="${-base_height/2}"/>
+    <xacro:property name="front_wheel_x" value="0.20"/>
+    <xacro:property name="rear_wheel_x" value="-0.20"/>
+
+    <!-- ==================== MACROS ==================== -->
+    <xacro:macro name="box_inertia" params="m l w h xyz:='0 0 0' rpy:='0 0 0'">
+        <inertial>
+            <mass value="${m}"/>
+            <origin xyz="${xyz}" rpy="${rpy}"/>
+            <inertia ixx="${(m/12)*(w*w+h*h)}" ixy="0" ixz="0"
+                     iyy="${(m/12)*(l*l+h*h)}" iyz="0"
+                     izz="${(m/12)*(l*l+w*w)}"/>
+        </inertial>
+    </xacro:macro>
+
+    <xacro:macro name="cylinder_inertia" params="m r l xyz:='0 0 0' rpy:='0 0 0'">
+        <inertial>
+            <mass value="${m}"/>
+            <origin xyz="${xyz}" rpy="${rpy}"/>
+            <inertia ixx="${(m/12)*(3*r*r+l*l)}" ixy="0" ixz="0"
+                     iyy="${(m/12)*(3*r*r+l*l)}" iyz="0"
+                     izz="${(m/2)*r*r}"/>
+        </inertial>
+    </xacro:macro>
+
+    <!-- Wheel macro for rear drive wheels -->
+    <xacro:macro name="wheel" params="prefix x_pos y_pos">
+        <link name="${prefix}_wheel_link">
+            <visual>
+                <geometry>
+                    <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+                </geometry>
+                <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+                <material name="dark_grey"/>
+            </visual>
+            <collision>
+                <geometry>
+                    <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+                </geometry>
+                <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+            </collision>
+            <xacro:cylinder_inertia m="${wheel_mass}" r="${wheel_radius}" l="${wheel_width}"/>
+        </link>
+
+        <joint name="${prefix}_wheel_joint" type="continuous">
+            <parent link="base_link"/>
+            <child link="${prefix}_wheel_link"/>
+            <origin xyz="${x_pos} ${y_pos} ${wheel_z_offset}" rpy="0 0 0"/>
+            <axis xyz="0 1 0"/>
+            <dynamics damping="0.1" friction="0.1"/>
+        </joint>
+    </xacro:macro>
+
+    <!-- Steerable wheel macro for front wheels (steering + rolling) -->
+    <xacro:macro name="steerable_wheel" params="prefix x_pos y_pos">
+        <!-- Steering hub link -->
+        <link name="${prefix}_steering_link">
+            <visual>
+                <geometry>
+                    <cylinder radius="0.02" length="0.03"/>
+                </geometry>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <material name="light_grey"/>
+            </visual>
+            <collision>
+                <geometry>
+                    <cylinder radius="0.02" length="0.03"/>
+                </geometry>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+            </collision>
+            <inertial>
+                <mass value="0.1"/>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+            </inertial>
+        </link>
+
+        <!-- Steering joint (revolute - turns left/right) -->
+        <joint name="${prefix}_steering_joint" type="revolute">
+            <parent link="base_link"/>
+            <child link="${prefix}_steering_link"/>
+            <origin xyz="${x_pos} ${y_pos} ${wheel_z_offset}" rpy="0 0 0"/>
+            <axis xyz="0 0 1"/>
+            <limit lower="-0.6" upper="0.6" effort="10" velocity="1.0"/>
+            <dynamics damping="0.1" friction="0.1"/>
+        </joint>
+
+        <!-- Wheel link -->
+        <link name="${prefix}_wheel_link">
+            <visual>
+                <geometry>
+                    <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+                </geometry>
+                <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+                <material name="dark_grey"/>
+            </visual>
+            <collision>
+                <geometry>
+                    <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+                </geometry>
+                <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+            </collision>
+            <xacro:cylinder_inertia m="${wheel_mass}" r="${wheel_radius}" l="${wheel_width}"/>
+        </link>
+
+        <!-- Wheel rotation joint (continuous - rolls forward/backward) -->
+        <joint name="${prefix}_wheel_joint" type="continuous">
+            <parent link="${prefix}_steering_link"/>
+            <child link="${prefix}_wheel_link"/>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <axis xyz="0 1 0"/>
+            <dynamics damping="0.1" friction="0.1"/>
+        </joint>
+    </xacro:macro>
+
+    <!-- ==================== BASE LINK ==================== -->
+    <link name="base_footprint"/>
+
+    <joint name="base_footprint_joint" type="fixed">
+        <parent link="base_footprint"/>
+        <child link="base_link"/>
+        <origin xyz="0 0 ${wheel_radius - wheel_z_offset}" rpy="0 0 0"/>
+    </joint>
+
+    <link name="base_link">
+        <visual>
+            <geometry>
+                <box size="${base_length} ${base_width} ${base_height}"/>
+            </geometry>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <material name="light_grey"/>
+        </visual>
+        <collision>
+            <geometry>
+                <box size="${base_length} ${base_width} ${base_height}"/>
+            </geometry>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+        </collision>
+        <xacro:box_inertia m="${base_mass}" l="${base_length}" w="${base_width}" h="${base_height}"/>
+    </link>
+
+    <!-- ==================== EQUIPMENT BAY ==================== -->
+    <link name="equipment_bay_link">
+        <visual>
+            <geometry>
+                <box size="${bay_length} ${bay_width} ${bay_height}"/>
+            </geometry>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <material name="dark_grey"/>
+        </visual>
+        <collision>
+            <geometry>
+                <box size="${bay_length} ${bay_width} ${bay_height}"/>
+            </geometry>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+        </collision>
+        <xacro:box_inertia m="${bay_mass}" l="${bay_length}" w="${bay_width}" h="${bay_height}"/>
+    </link>
+
+    <joint name="equipment_bay_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="equipment_bay_link"/>
+        <origin xyz="-0.10 0 ${base_height/2 + bay_height/2}" rpy="0 0 0"/>
+    </joint>
+
+    <!-- ==================== WHEELS ==================== -->
+    <!-- Front drive wheels (differential drive - no steering) -->
+    <xacro:wheel prefix="front_left" x_pos="${front_wheel_x}" y_pos="${wheel_y_offset}"/>
+    <xacro:wheel prefix="front_right" x_pos="${front_wheel_x}" y_pos="${-wheel_y_offset}"/>
+
+    <!-- Rear drive wheels (for speed and torque) -->
+    <xacro:wheel prefix="rear_left" x_pos="${rear_wheel_x}" y_pos="${wheel_y_offset}"/>
+    <xacro:wheel prefix="rear_right" x_pos="${rear_wheel_x}" y_pos="${-wheel_y_offset}"/>
+
+</robot>
